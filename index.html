@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Void: free space dodge game</title>
+<meta name="claude:search" content="Landing page for Neon Void, a free browser space game where you dodge rocks, catch ammo and unlock Freeze, Blast and Nuke guns. A dark neon starfield with a ship weaving through asteroids behind a big Play now button, then how to play, power-ups and your best score. Like an .io game homepage.">
+<meta name="description" content="Neon Void is a free space dodge game. Steer through the asteroid storm, catch ice and fire ammo, and nuke the screen. Plays instantly on phone or desktop, no download.">
+<meta property="og:title" content="Neon Void: dodge the void">
+<meta property="og:description" content="Free browser space game. Dodge rocks, grab ammo, chase your best score.">
+<meta name="theme-color" content="#12152e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312152e'/%3E%3Cpath d='M32 12 46 48 32 40 18 48Z' fill='%234de6cc'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: arcade cabinet attract screen, loud but tidy.
+   IDEA: the game's own title screen, blown up into a homepage.
+   PICTURE: live starfield with a ship weaving through falling rocks behind the logo.
+   COLOUR and TYPE: the game's Neon Void palette (deep indigo, teal orb, gold, ice, fire); Bricolage Grotesque + DM Mono to match the game.
+   LAYOUT: full-screen hero with Play, then how to play, guns, best score, footer. */
+:root{--bg:#12152e;--bg2:#1a1e3f;--ink:#f2f5ff;--mut:#9aa3c7;--orb:#4de6cc;--ice:#a5f3fc;--fire:#ff9f43;--gold:#ffd166;--line:rgba(242,245,255,.14);color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,18px)}
+.mono{font-family:"DM Mono",ui-monospace,monospace}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--orb);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;text-align:center;overflow:hidden;isolation:isolate}
+#sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:30%;background:linear-gradient(transparent,var(--bg));z-index:-1}
+.nav{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px max(5vw,18px)}
+.nav b{font-weight:800;letter-spacing:.06em;font-size:18px}.nav b span{color:var(--orb)}
+.nav a{font-size:15px;color:var(--mut);text-decoration:none;padding:10px 4px}
+.logo{margin:0;font-weight:800;font-size:clamp(56px,15vw,140px);line-height:.9;letter-spacing:.04em}
+.logo span{display:block;color:var(--orb);text-shadow:0 0 34px rgba(77,230,204,.75)}
+.tag{font-size:clamp(18px,3.4vw,24px);color:var(--ink);margin:22px auto 30px;max-width:26ch;text-wrap:balance}
+.play{display:inline-flex;align-items:center;gap:12px;font:800 clamp(22px,4vw,28px) "Bricolage Grotesque",sans-serif;color:#06201c;background:var(--orb);text-decoration:none;padding:20px 54px;border-radius:999px;animation:pulse 1.6s ease-out infinite}
+.play svg{width:26px;height:26px;fill:currentColor}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(77,230,204,.6)}100%{box-shadow:0 0 0 22px rgba(77,230,204,0)}}
+.facts{margin-top:22px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.facts span{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--mut);background:rgba(18,21,46,.6)}
+.bestbar{margin-top:18px;font-size:14px;color:var(--gold)}
+</style>
+<header class="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <nav class="nav"><b>NEON <span>VOID</span></b><a href="#how">How to play</a></nav>
+  <div class="wrap">
+    <h1 class="logo">NEON<span>VOID</span></h1>
+    <p class="tag">Dodge the rocks. Grab the ammo. Survive the void.</p>
+    <a class="play" href="play.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play now</a>
+    <div class="facts"><span>Free</span><span>No download</span><span>Phone or desktop</span><span>Original soundtrack</span></div>
+    <p class="bestbar mono" id="bestbar" hidden></p>
+  </div>
+</header>
+
+<!-- AD SLOT 1: after your ad network approves you, paste its ad code inside this div and delete the "hidden" word. -->
+<div class="wrap ad" hidden></div>
+
+<style>
+.sec{padding-top:clamp(48px,8vw,96px)}
+h2{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 30px;max-width:56ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:22px}
+.step .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(77,230,204,.14);color:var(--orb);margin-bottom:14px}
+.step .n svg{width:22px;height:22px}
+.step h3{margin:0 0 6px;font-size:21px}.step p{margin:0;color:var(--mut);font-size:16px}
+.keys{margin-top:16px;font-size:14px;color:var(--mut)}
+.keys kbd{font-family:"DM Mono",monospace;font-size:13px;border:1px solid var(--line);border-bottom-width:3px;border-radius:7px;padding:2px 7px;color:var(--ink)}
+</style>
+<section class="wrap sec" id="how">
+  <h2>How to play</h2>
+  <p class="lead">One thumb is all it takes. The longer you last, the faster the storm gets.</p>
+  <div class="steps">
+    <div class="step"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M3 12h18M7 7l-4 5 4 5M17 7l4 5-4 5"/></svg></div><h3>Steer</h3><p>Drag your thumb or hold the mouse to fly. Your ship fires while you steer.</p></div>
+    <div class="step"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div><h3>Dodge</h3><p>Slip past rocks for near misses. Chain them to build your combo and multiply your score.</p></div>
+    <div class="step"><div class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z"/></svg></div><h3>Power up</h3><p>Catch ammo to level your gun, then unload special weapons when the screen fills up.</p></div>
+  </div>
+  <p class="keys">On a computer: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrow keys to move, <kbd>Space</kbd> to fire.</p>
+</section>
+
+<style>
+.guns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
+.gun{border-radius:22px;padding:24px;border:1px solid var(--line);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--c) 22%,transparent),transparent 60%),var(--bg2)}
+.gun svg{width:46px;height:46px;color:var(--c);filter:drop-shadow(0 0 12px var(--c))}
+.gun h3{margin:12px 0 4px;font-size:24px;color:var(--c)}.gun p{margin:0;color:var(--mut);font-size:16px}
+</style>
+<section class="wrap sec">
+  <h2>Three guns. One void.</h2>
+  <p class="lead">Every gun changes how you survive. Learn when to save them.</p>
+  <div class="guns">
+    <div class="gun" style="--c:#7dd3fc"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4 7l16 10M4 17L20 7"/><path d="M9.5 4L12 6.5 14.5 4M9.5 20L12 17.5 14.5 20"/></g></svg><h3>Freeze</h3><p>Catch ice ammo. Frozen rocks stop cold, then shatter for bonus points.</p></div>
+    <div class="gun" style="--c:#ff9f43"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="14.5" r="7" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.5 9.5l2.5-2.5"/><path d="M19.5 2.5V5M18 3.8h3"/></g></svg><h3>Blast</h3><p>Catch fire ammo. Explosive shots tear through whole clusters of rocks.</p></div>
+    <div class="gun" style="--c:#ffd166"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></g></svg><h3>Nuke</h3><p>The panic button. Clears the entire screen in one flash.</p></div>
+  </div>
+</section>
+
+<!-- AD SLOT 2: paste a second ad unit here later and delete "hidden". -->
+<div class="wrap ad" hidden></div>
+
+<style>
+.cta{margin-top:clamp(48px,8vw,96px);text-align:center;padding:clamp(40px,7vw,80px) 18px;background:radial-gradient(60% 120% at 50% 100%,rgba(124,58,237,.35),transparent 70%),var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cta h2{margin-bottom:8px}.cta p{color:var(--mut);margin:0 0 26px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.ghost{min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 16px "Bricolage Grotesque",sans-serif;cursor:pointer}
+.ad{padding-top:28px;text-align:center}
+</style>
+<section class="cta">
+  <h2 id="ctaTitle">Think you can last a minute?</h2>
+  <p id="ctaSub">Most players don't make it past the first storm.</p>
+  <a class="play" href="play.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>Play now</a>
+  <div class="row"><button class="ghost" id="share">Share with a friend</button></div>
+</section>
+
+<style>
+footer{padding:36px 0 48px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+footer a{color:var(--mut)}
+</style>
+<footer><div class="wrap">
+  <span>Neon Void · Designed by Jalen Pujols · Code by Claude (AI)</span>
+  <span><a href="privacy.html">Privacy</a></span>
+</div></footer>
+
+<script>
+{
+const cv=document.getElementById("sky"),c=cv.getContext("2d");let W,H,stars=[],rocks=[],t=0,ship={x:0,y:0};
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;c.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:Math.round(W*H/5000)},()=>({x:Math.random()*W,y:Math.random()*H,l:Math.random()*3|0}));rocks=Array.from({length:Math.max(6,Math.round(W/120))},spawn);ship.x=W/2;ship.y=H*.8}
+function spawn(){const r=8+Math.random()*22;return{x:Math.random()*W,y:-Math.random()*H,r,s:40+Math.random()*90,a:Math.random()*6,v:(Math.random()-.5)*1.5,pts:Array.from({length:8},()=>.75+Math.random()*.35)}}
+function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;t+=dt;
+  c.fillStyle="#12152e";c.fillRect(0,0,W,H);
+  [["124,58,237",.25,.3,.7,.18],["168,85,247",.8,.6,.6,.12],["76,29,149",.5,.95,.8,.22]].forEach(([col,fx,fy,r,a],i)=>{const x=W*(fx+Math.sin(t*.05+i*2)*.04),y=H*fy,R=Math.max(W,H)*r,g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,H)});
+  for(const s of stars){s.y+=[12,30,70][s.l]*dt;if(s.y>H)s.y-=H;c.fillStyle=`rgba(242,245,255,${[.35,.55,.85][s.l]})`;c.fillRect(s.x,s.y,[1,1.5,2.2][s.l],[1,1.5,2.2][s.l])}
+  let near=null,nd=1e9;
+  for(const r of rocks){r.y+=r.s*dt;r.a+=r.v*dt;if(r.y-r.r>H){Object.assign(r,spawn());r.y=-r.r}
+    const d=Math.hypot(r.x-ship.x,r.y-ship.y);if(r.y<ship.y&&d<nd){nd=d;near=r}
+    c.save();c.translate(r.x,r.y);c.rotate(r.a);c.beginPath();r.pts.forEach((p,i)=>{const a=i/8*Math.PI*2;c.lineTo(Math.cos(a)*r.r*p,Math.sin(a)*r.r*p)});c.closePath();c.fillStyle="#2a2f5c";c.fill();c.strokeStyle="#ff5a5a";c.globalAlpha=.55;c.lineWidth=1.5;c.stroke();c.restore();c.globalAlpha=1}
+  const tx=near&&nd<200?ship.x+(ship.x<near.x?-1:1)*90:W/2+Math.sin(t*.7)*W*.18;ship.x+=(Math.max(30,Math.min(W-30,tx))-ship.x)*Math.min(1,dt*2.2);
+  const g=c.createRadialGradient(ship.x,ship.y,0,ship.x,ship.y,46);g.addColorStop(0,"rgba(77,230,204,.55)");g.addColorStop(1,"rgba(77,230,204,0)");c.fillStyle=g;c.fillRect(ship.x-46,ship.y-46,92,92);
+  c.fillStyle="#4de6cc";c.beginPath();c.moveTo(ship.x,ship.y-18);c.lineTo(ship.x+13,ship.y+14);c.lineTo(ship.x,ship.y+7);c.lineTo(ship.x-13,ship.y+14);c.closePath();c.fill();
+  if(!still)requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>{if(cv.clientWidth!==W||cv.clientHeight!==H){size();if(still)frame(performance.now())}});ro.observe(cv);
+size();if(!still)requestAnimationFrame(frame);else frame(performance.now());
+
+let best=0;try{best=parseInt(localStorage.getItem("dodge-best")||"0",10)||0}catch(e){}
+if(best>0){const b=document.getElementById("bestbar");b.hidden=false;b.textContent="Your best: "+best;
+  document.getElementById("ctaTitle").textContent="Your best is "+best+". Beat it.";document.getElementById("ctaSub").textContent="The void gets faster every time."}
+document.getElementById("share").addEventListener("click",async e=>{const url=location.href.split("#")[0],btn=e.currentTarget;
+  try{if(navigator.share){await navigator.share({title:"Neon Void",text:"Try to beat my score in Neon Void",url});return}await navigator.clipboard.writeText(url);btn.textContent="Link copied"}catch(err){btn.textContent=url}});
+}
+</script>
+</body>
+</html>
